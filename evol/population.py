@@ -426,8 +426,6 @@ class Population(BasePopulation):
         if self.pool:
             f = self.eval_function  # We cannot refer to self in the map
             scores = self.pool.map(lambda i: i.fitness if (i.fitness and lazy) else f(i.chromosome), self.individuals)
-            for individual, fitness in zip(self.individuals, scores):
-                individual.fitness = fitness
         else:
             for individual in self.individuals:
                 individual.evaluate(eval_function=self.eval_function, lazy=lazy)
