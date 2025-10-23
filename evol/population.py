@@ -53,9 +53,6 @@ class BasePopulation(metaclass=ABCMeta):
     def __getitem__(self, i) -> Individual:
         return self.individuals[i]
 
-    def __len__(self):
-        return len(self.individuals)
-
     def __repr__(self):
         return f"<Population with size {len(self)} at {id(self)}>"
 
@@ -95,22 +92,6 @@ class BasePopulation(metaclass=ABCMeta):
         """
         chromosomes = [init_function() for _ in range(size)]
         return cls(chromosomes=chromosomes, eval_function=eval_function, **kwargs)
-
-    @classmethod
-    def load(cls,
-             target: str,
-             eval_function: Callable[..., float],
-             **kwargs) -> 'BasePopulation':
-        """Load a population from a checkpoint.
-
-        :param target: Path to checkpoint directory or file.
-        :param eval_function: Function that reduces a chromosome to a fitness.
-        :param kwargs: Any argument the init method accepts.
-        :return: Population
-        """
-        result = cls(chromosomes=[], eval_function=eval_function, **kwargs)
-        result.individuals = result.serializer.load(target=target)
-        return result
 
     def checkpoint(self, target: Optional[str] = None, method: str = 'pickle') -> 'BasePopulation':
         """Checkpoint the population.
@@ -310,43 +291,6 @@ class BasePopulation(metaclass=ABCMeta):
         if len(group_indexes) == 0:
             raise ValueError('Group yielded zero islands.')
         result = [self._subset(index=index, subset_id=str(i)) for i, index in enumerate(group_indexes)]
-        return result
-
-    @classmethod
-    def combine(cls, *populations: 'BasePopulation',
-                intended_size: Optional[int] = None,
-                pool: Optional[Pool] = None) -> 'BasePopulation':
-        """
-        Combine multiple island populations into a single population.
-
-        The resulting population is reduced to its intended size.
-
-        :param populations: Populations to combine.
-        :param intended_size: Intended size of the resulting population.
-            Defaults to the sum of the intended sizes of the islands.
-        :param pool: Optionally provide a multiprocessing pool to be
-            used by the population.
-        :return: Population
-        """
-        if len(populations) == 0:
-            raise ValueError('Cannot combine zero islands into one.')
-        result = copy(populations[0])
-        for pop in populations[1:]:
-            result.individuals += pop.individuals
-        result.intended_size = intended_size or sum([pop.intended_size for pop in populations])
-        result.pool = pool
-        result.id = result.id.split('-')[0]
-        return result.survive(n=result.intended_size)
-
-    def _subset(self, index: List[int], subset_id: str) -> 'BasePopulation':
-        """Create a new population that is a subset of this population."""
-        if len(index) == 0:
-            raise ValueError('Grouping yielded an empty island.')
-        result = copy(self)
-        result.individuals = [result.individuals[i] for i in index]
-        result.intended_size = len(result.individuals)
-        result.pool = None  # Subsets shouldn't parallelize anything
-        result.id += '-' + subset_id
         return result
 
     def _update_documented_best(self):
