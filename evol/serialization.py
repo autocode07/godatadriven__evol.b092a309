@@ -23,9 +23,6 @@ class SimpleSerializer:
         This may be overridden in the `checkpoint` method. Defaults to None.
     """
 
-    def __init__(self, target: Optional[str] = None):
-        self.target = target
-
     def checkpoint(self, individuals: List[Individual], target: Optional[str] = None, method: str = 'pickle') -> None:
         """Checkpoint a list of individuals.
 
