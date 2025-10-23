@@ -479,7 +479,7 @@ class Contest:
         return contests
 
 
-class ContestPopulation(BasePopulation):
+class ContestPopulation():
     """Population which is evaluated through contests.
 
     This variant of the Population is used when individuals cannot be
