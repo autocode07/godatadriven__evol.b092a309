@@ -257,9 +257,9 @@ class BasePopulation(metaclass=ABCMeta):
                 raise ValueError('everyone survives! must provide either "fraction" and/or "n".')
             resulting_size = n
         elif n is None:
-            resulting_size = round(fraction * len(self.individuals))
-        else:
             resulting_size = min(round(fraction * len(self.individuals)), n)
+        else:
+            resulting_size = round(fraction * len(self.individuals))
         self.evaluate(lazy=True)
         if resulting_size == 0:
             raise RuntimeError(f'No individual out of {len(self.individuals)} survived!')
