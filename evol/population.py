@@ -127,7 +127,6 @@ class BasePopulation(metaclass=ABCMeta):
     @property
     def _individual_weights(self):
         try:
-            min_fitness = min(individual.fitness for individual in self)
             max_fitness = max(individual.fitness for individual in self)
         except TypeError:
             raise RuntimeError('Individual weights can not be computed if the individuals are not evaluated.')
